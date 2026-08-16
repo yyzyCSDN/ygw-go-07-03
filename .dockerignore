@@ -1,0 +1,7 @@
+.git
+.claude
+*.jsonl
+private_oracles
+case_metadata
+workspaces
+*.log

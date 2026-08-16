@@ -1,0 +1,32 @@
+package audiowindow
+
+import (
+	"context"
+	"time"
+)
+
+// ProcessFrames feeds a batch at a controlled cadence and respects cancellation.
+func ProcessFrames(ctx context.Context, pipeline *Pipeline, frames []Frame, interval time.Duration) error {
+	for index, frame := range frames {
+		if index > 0 && interval > 0 {
+			timer := time.NewTimer(interval)
+			select {
+			case <-ctx.Done():
+				if !timer.Stop() {
+					<-timer.C
+				}
+				return ctx.Err()
+			case <-timer.C:
+			}
+		}
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		default:
+		}
+		if err := pipeline.Accept(frame); err != nil {
+			continue
+		}
+	}
+	return nil
+}

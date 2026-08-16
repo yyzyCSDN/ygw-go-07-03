@@ -18,6 +18,11 @@ func (h *Hub) Subscribe(name string, handler FrameHandler) bool {
 	if name == "" {
 		return false
 	}
+	// A disabled meter resolves to a nil handler; reject it up front so the
+	// empty callback is never stored and cannot inflate the subscriber count.
+	if handler == nil {
+		return false
+	}
 	h.mu.Lock()
 	defer h.mu.Unlock()
 	h.subscribers[name] = handler

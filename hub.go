@@ -15,7 +15,7 @@ func NewHub() *Hub {
 }
 
 func (h *Hub) Subscribe(name string, handler FrameHandler) bool {
-	if name == "" {
+	if name == "" || handler == nil {
 		return false
 	}
 	h.mu.Lock()

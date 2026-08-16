@@ -35,3 +35,14 @@ func TestStoreRejectsSequenceRegression(t *testing.T) {
 		t.Fatal("expected duplicate sequence to be rejected")
 	}
 }
+
+func TestHubRejectsNilSubscriber(t *testing.T) {
+	hub := NewHub()
+	if hub.Subscribe("disabled-meter", nil) {
+		t.Fatal("nil frame handler was accepted as an active subscriber")
+	}
+	if got := hub.SubscriberCount(); got != 0 {
+		t.Fatalf("subscriber count = %d after nil registration, want 0", got)
+	}
+	hub.Publish(Frame{Sequence: 1, Rate: 48000, Samples: []int16{1}})
+}

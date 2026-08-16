@@ -31,3 +31,15 @@ func TestResampleNearest(t *testing.T) {
 		t.Fatalf("unexpected samples: %v", got.Samples)
 	}
 }
+
+func TestSameRateResampleReturnsIndependentSamples(t *testing.T) {
+	input := Frame{Sequence: 2, Rate: 48000, Samples: []int16{11, 22}}
+	output, err := ResampleNearest(input, input.Rate)
+	if err != nil {
+		t.Fatal(err)
+	}
+	output.Samples[0] = 99
+	if input.Samples[0] != 11 {
+		t.Fatalf("input sample changed through resample output: got %d want 11", input.Samples[0])
+	}
+}

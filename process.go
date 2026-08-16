@@ -6,6 +6,9 @@ import (
 )
 
 // ProcessFrames feeds a batch at a controlled cadence and respects cancellation.
+// The first frame that the pipeline rejects is returned verbatim and processing
+// stops, so later frames cannot be written past a failure. A fully accepted
+// batch completes every frame.
 func ProcessFrames(ctx context.Context, pipeline *Pipeline, frames []Frame, interval time.Duration) error {
 	for index, frame := range frames {
 		if index > 0 && interval > 0 {
@@ -25,7 +28,7 @@ func ProcessFrames(ctx context.Context, pipeline *Pipeline, frames []Frame, inte
 		default:
 		}
 		if err := pipeline.Accept(frame); err != nil {
-			continue
+			return err
 		}
 	}
 	return nil

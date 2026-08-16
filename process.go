@@ -25,7 +25,7 @@ func ProcessFrames(ctx context.Context, pipeline *Pipeline, frames []Frame, inte
 		default:
 		}
 		if err := pipeline.Accept(frame); err != nil {
-			continue
+			return err
 		}
 	}
 	return nil

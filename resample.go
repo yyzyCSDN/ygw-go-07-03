@@ -11,7 +11,11 @@ func ResampleNearest(frame Frame, targetRate int) (Frame, error) {
 		return Frame{}, fmt.Errorf("%w: target rate", ErrInvalidFrame)
 	}
 	if targetRate == frame.Rate {
-		return frame, nil
+		// Same-rate path: keep the existing length and sample values, but hand
+		// back a frame whose samples live in an independent buffer so callers
+		// can mutate the returned frame (e.g. for a preview) without aliasing
+		// the input frame.
+		return frame.Clone(), nil
 	}
 	length := (len(frame.Samples)*targetRate + frame.Rate - 1) / frame.Rate
 	output := make([]int16, length)
